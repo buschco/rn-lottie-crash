@@ -1,3 +1,4 @@
+/* eslint-disable react-native/no-inline-styles */
 /**
  * Sample React Native App
  * https://github.com/facebook/react-native
@@ -5,12 +6,10 @@
  * @format
  */
 
-import { NewAppScreen } from '@react-native/new-app-screen';
+import LottieView from 'lottie-react-native';
+import { PureComponent } from 'react';
 import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 function App() {
   const isDarkMode = useColorScheme() === 'dark';
@@ -23,14 +22,55 @@ function App() {
   );
 }
 
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
+type Props = { loop: boolean; source: any; style: any; autoPlay: boolean };
 
+class LottiePlayer extends PureComponent<Props> {
+  componentDidMount() {
+    requestAnimationFrame(() => {
+      if (this.animation) {
+        this.animation.reset();
+        if (this.props.autoPlay !== false) {
+          this.animation.play();
+        }
+      }
+    });
+  }
+
+  componentWillUnmount() {
+    if (this.animation) {
+      this.animation.reset();
+    }
+  }
+
+  animation: any;
+
+  render() {
+    const { style, ...other } = this.props;
+    return (
+      <LottieView
+        renderMode="SOFTWARE"
+        ref={animation => {
+          this.animation = animation;
+        }}
+        {...other}
+        style={{
+          backgroundColor: 'transparent',
+          // https://github.com/react-community/lottie-react-native/issues/243
+          ...style,
+        }}
+      />
+    );
+  }
+}
+
+function AppContent() {
   return (
     <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
+      <LottiePlayer
+        source={require('./animation_lkekfrcl.lottie')}
+        style={{ width: 200, height: 200 }}
+        autoPlay
+        loop
       />
     </View>
   );
